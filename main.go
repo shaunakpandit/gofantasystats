@@ -24,7 +24,7 @@ func main() {
 
 	defer db.Close()
 
-	createTables(db)
+	getTopPlayerByPosition(db)
 }
 
 func getTopPlayerByPosition(db *sql.DB) {
