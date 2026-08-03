@@ -24,12 +24,19 @@ func main() {
 
 	defer db.Close()
 
-	res, err := getTopWRs(db)
-	if err != nil {
-		fmt.Println(err)
-	}
+	getTopPlayerByPosition(db)
+}
 
-	fmt.Println(toJsonString(res))
+func getTopPlayerByPosition(db *sql.DB) {
+	tables := []string{"WR", "TE", "QB", "RB"}
+	for _, v := range tables {
+		res, err := getPlayerByRank(db, 1, v)
+		if err != nil {
+			fmt.Println(err)
+		}
+
+		fmt.Println(toJsonString(res))
+	}
 }
 
 func createTables(db *sql.DB) {
@@ -37,6 +44,7 @@ func createTables(db *sql.DB) {
 	for _, v := range tables {
 		CreatePlayerTable(db, v)
 		ImportCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", v)
+		normalizePlayerTable(db, v)
 	}
 }
 
@@ -80,7 +88,6 @@ func ImportCSVWithSQLiteCLI(
 
 func getPlayerByRank(db *sql.DB, rank int, position string) (Player, error) {
 	sql := "SELECT * from " + position + ` where rank = ?`
-	fmt.Println(sql)
 	row := db.QueryRow(sql, rank)
 
 	p := &Player{}
@@ -142,6 +149,83 @@ func getTopWRs(db *sql.DB) ([]TopWRs, error) {
 	}
 
 	return results, nil
+}
+
+func normalizePlayerTable(db *sql.DB, tableName string) error {
+	table, err := quoteIdentifier(tableName)
+	if err != nil {
+		return err
+	}
+
+	realColumns := []string{
+		"PassingYDS",
+		"PassingTD",
+		"PassingInt",
+		"RushingYDS",
+		"ReceivingYDS",
+		"FanPtsAgainst-Pts",
+		"ReceptionPercentage",
+		"TotalPoints",
+	}
+
+	integerColumns := []string{
+		"RushingTD",
+		"ReceivingRec",
+		"ReceivingTD",
+		"RetTD",
+		"FumTD",
+		"2PT",
+		"Fum",
+		"TouchCarries",
+		"TouchReceptions",
+		"Touches",
+		"TargetsReceptions",
+		"Targets",
+		"RzTarget",
+		"RzTouch",
+		"RzG2G",
+		"Rank",
+	}
+
+	var assignments []string
+
+	for _, column := range realColumns {
+		column, err := quoteIdentifier(column)
+		if err != nil {
+			return err
+		}
+
+		assignments = append(assignments, fmt.Sprintf(
+			`%s = CAST(NULLIF(TRIM(%s), '') AS REAL)`,
+			column,
+			column,
+		))
+	}
+
+	for _, column := range integerColumns {
+		column, err := quoteIdentifier(column)
+		if err != nil {
+			return err
+		}
+
+		assignments = append(assignments, fmt.Sprintf(
+			`%s = CAST(NULLIF(TRIM(%s), '') AS INTEGER)`,
+			column,
+			column,
+		))
+	}
+
+	query := fmt.Sprintf(
+		"UPDATE %s SET %s",
+		table,
+		strings.Join(assignments, ", "),
+	)
+
+	if _, err := db.Exec(query); err != nil {
+		return fmt.Errorf("normalize table %q: %w", tableName, err)
+	}
+
+	return nil
 }
 
 func CreatePlayerTable(db *sql.DB, tableName string) error {
