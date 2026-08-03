@@ -24,14 +24,12 @@ func main() {
 
 	defer db.Close()
 
-	createTables(db)
+	res, err := getPlayerByRank(db, 1, "WR")
+	if err != nil {
+		fmt.Println(err)
+	}
 
-	// res, err := getPlayerByRank(db, 1, "WR")
-	// if err != nil {
-	// 	fmt.Println(err)
-	// }
-	//
-	// fmt.Println(toJsonString(res))
+	fmt.Println(toJsonString(res))
 }
 
 func createTables(db *sql.DB) {
