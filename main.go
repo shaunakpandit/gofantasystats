@@ -24,7 +24,7 @@ func main() {
 
 	defer db.Close()
 
-	getTopPlayerByPosition(db)
+	createTables(db)
 }
 
 func getTopPlayerByPosition(db *sql.DB) {
@@ -41,11 +41,13 @@ func getTopPlayerByPosition(db *sql.DB) {
 
 func createTables(db *sql.DB) {
 	tables := []string{"WR", "TE", "QB", "RB"}
+	CreatePlayerTable(db, "players")
 	for _, v := range tables {
 		CreatePlayerTable(db, v)
-		ImportCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", v)
+		ImportCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", "players")
 		normalizePlayerTable(db, v)
 	}
+	normalizePlayerTable(db, "players")
 }
 
 var validTableName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
