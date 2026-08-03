@@ -24,7 +24,7 @@ func main() {
 
 	defer db.Close()
 
-	res, err := getPlayerByRank(db, 1, "WR")
+	res, err := getTopWRs(db)
 	if err != nil {
 		fmt.Println(err)
 	}
@@ -123,7 +123,7 @@ func getPlayerByRank(db *sql.DB, rank int, position string) (Player, error) {
 }
 
 func getTopWRs(db *sql.DB) ([]TopWRs, error) {
-	query := "select PlayerName, ReceivingYDS from WR order by ReceivingYDS desc limit 10"
+	query := "select PlayerName, ReceivingYDS from WR where ReceivingYDS != \"\" order by ReceivingYDS desc limit 10"
 
 	rows, err := db.Query(query)
 	if err != nil {
