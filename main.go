@@ -37,8 +37,8 @@ func main() {
 func createTables(db *sql.DB) {
 	tables := []string{"WR", "TE", "QB", "RB"}
 	for _, v := range tables {
-		ImportCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", v)
 		CreatePlayerTable(db, v)
+		ImportCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", v)
 	}
 }
 
