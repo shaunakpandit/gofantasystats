@@ -12,15 +12,25 @@ import (
 	"github.com/shaunakpandit/gofantasystats/utils"
 )
 
-func CreateTables(db *sql.DB) {
+func CreateTables(db *sql.DB) error {
 	tables := []string{"WR", "TE", "QB", "RB"}
 	createPlayerTable(db, "players")
 	for _, v := range tables {
 		createPlayerTable(db, v)
-		importCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", "players")
+		err := importCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", "players")
+		if err != nil {
+			return err
+		}
+		err = importCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", v)
+		if err != nil {
+			return err
+		}
+
 		normalizePlayerTable(db, v)
 	}
 	normalizePlayerTable(db, "players")
+
+	return nil
 }
 
 var validTableName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
