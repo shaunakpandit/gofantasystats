@@ -55,7 +55,7 @@ func main() {
 		}
 
 		if seed {
-			if err := tables.CreateTables(db); err != nil {
+			if err := tables.CreateTables(db, year); err != nil {
 				fmt.Printf("create tables in %s: %v\n", dbPath, err)
 				return
 			}

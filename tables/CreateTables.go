@@ -12,16 +12,16 @@ import (
 	"github.com/shaunakpandit/gofantasystats/utils"
 )
 
-func CreateTables(db *sql.DB) error {
+func CreateTables(db *sql.DB, year string) error {
 	tables := []string{"WR", "TE", "QB", "RB"}
 	createPlayerTable(db, "players")
 	for _, v := range tables {
 		createPlayerTable(db, v)
-		err := importCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", "players")
+		err := importCSVWithSQLiteCLI("./data/"+year+"/"+year+".db", "./data/"+year+"/"+v+"_season.csv", "players")
 		if err != nil {
 			return err
 		}
-		err = importCSVWithSQLiteCLI("./data/2025/2025.db", "./data/2025/"+v+"_season.csv", v)
+		err = importCSVWithSQLiteCLI("./data/"+year+"/"+year+".db", "./data/"+year+"/"+v+"_season.csv", v)
 		if err != nil {
 			return err
 		}
