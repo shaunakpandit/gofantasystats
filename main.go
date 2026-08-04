@@ -64,7 +64,7 @@ func main() {
 		dbmap[year] = db
 	}
 
-	getTopPlayerByPosition(dbmap["2024"])
+	getTopPlayerByPosition(dbmap["2022"])
 }
 
 func getTopPlayerByPosition(db *sql.DB) {
