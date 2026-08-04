@@ -15,7 +15,7 @@ import (
 
 func main() {
 	dbmap := make(map[string]*sql.DB)
-	years := []string{"2023", "2024", "2025"}
+	years := []string{"2020", "2021", "2022", "2023", "2024", "2025"}
 
 	for _, year := range years {
 		dbPath := filepath.Join("data", year, year+".db")
