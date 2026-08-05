@@ -2,13 +2,17 @@ package queries
 
 import (
 	"database/sql"
+	"fmt"
 
 	"github.com/shaunakpandit/gofantasystats/models"
 )
 
-func GetPlayerByRank(db *sql.DB, rank int, position string) (models.Player, error) {
-	sql := `SELECT * from players where Pos = ? and Rank = ?`
-	row := db.QueryRow(sql, position, rank)
+func GetPlayerByRank(db *sql.DB, rank int, position string, year string) (models.Player, error) {
+	query := fmt.Sprintf(
+		`SELECT * FROM "%s" WHERE "Pos" = ? AND "Rank" = ?`,
+		year,
+	)
+	row := db.QueryRow(query, position, rank)
 
 	p := &models.Player{}
 	err := row.Scan(
